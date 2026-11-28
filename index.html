@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><script>(function(){try{var P=new URLSearchParams(location.search).get('promo');if(P)localStorage.setItem('aw_promo',P.slice(0,40))}catch(e){}var B='20261128c';try{fetch('/version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.v!==B&&!/[?&]v=/.test(location.search+'')||(j.v!==B&&location.search.indexOf('v='+j.v)<0)){location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}})();</script>
+<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><script>(function(){try{var P=new URLSearchParams(location.search).get('promo');if(P)localStorage.setItem('aw_promo',P.slice(0,40))}catch(e){}var B='20261129a';try{fetch('/version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.v!==B&&!/[?&]v=/.test(location.search+'')||(j.v!==B&&location.search.indexOf('v='+j.v)<0)){location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="google-site-verification" content="ljd6nUDsgidW-Z4yNcFsUsPwY3ZZld_VHcTIZCJL6eo" />
@@ -379,7 +379,7 @@ function aboutHome(){
   <div class="card" style="margin-top:20px">
     <h2>🧭 إزاي المنصة بتشتغل؟</h2>
     <div class="steps">
-      <div class="step"><span class="sn">1</span><p><b>اعمل حساب</b><br>بالاسم والموبايل والإيميل، وبتاخد كود طالب من 6 أرقام.</p></div>
+      <div class="step"><span class="sn">1</span><p><b>اعمل حساب</b><br>بياناتك كلها وإيميلك، وهيجيلك كود على الإيميل تكتبه، وبعدها بتاخد كود طالب من 6 أرقام.</p></div>
       <div class="step"><span class="sn">2</span><p><b>شوف الكورس المجاني</b><br>فيديو شرح عن الكورس ومحتواه بعد تسجيل الدخول.</p></div>
       <div class="step"><span class="sn">3</span><p><b>اشحن رصيدك</b><br>حوّل على اتصالات كاش 01143757857 وابعت للمدرب اسمك وكودك.</p></div>
       <div class="step"><span class="sn">4</span><p><b>اشتري الكورس</b><br>من تبويب الكورسات دوس "اشتري الآن" وأكّد، والكورس بيتفتحلك.</p></div>
@@ -549,7 +549,7 @@ async function viewStudent(user){
   window._myCourses = (_ce||[]).filter(x=>x.status==='active').map(x=>x.course_id);
   const active = !!(en && en.status === 'active') || !!window._asStudent || window._myCourses.length>0;
   window._uid=user.id; await promoTry();
-  if(!['home','free','courses','lectures','wallet','profile','inbox','chat','weekly','bank','exams','asg','qa','ann','lb','cert','verify'].includes(studentView)) studentView='home';
+  if(!['home','free','courses','lectures','wallet','profile','inbox','chat','weekly','bank','exams','asg','qa','ann','lb','cert','verify','ideas'].includes(studentView)) studentView='home';
   if(studentView==='lectures' && !active) studentView='courses';
   renderTabs('student', TAB_OF[studentView]); ensureBot();
   const greet = (await finalBannerHtml(active)) + `<div class="card" style="max-width:640px;margin:0 auto 18px"><h2>أهلاً ${h(st ? st.full_name : '')} 👋</h2>${codeChip(st)}<p class="small" style="margin-top:8px">${active?'اشتراكك مفعّل ✅ ادخل على تبويب الكورسات.':'ابدأ بالكورس المجاني، وبعدها اشترك في الكورس الأساسي من تبويب الكورسات.'}</p></div>`;
