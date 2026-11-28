@@ -549,7 +549,7 @@ async function viewStudent(user){
   window._myCourses = (_ce||[]).filter(x=>x.status==='active').map(x=>x.course_id);
   const active = !!(en && en.status === 'active') || !!window._asStudent || window._myCourses.length>0;
   window._uid=user.id; await promoTry();
-  if(!['home','free','courses','lectures','wallet','profile','inbox','chat','weekly','bank','exams','asg','qa','ann','lb','cert','verify'].includes(studentView)) studentView='home';
+  if(!['home','free','courses','lectures','wallet','profile','inbox','chat','weekly','bank','exams','asg','qa','ann','lb','cert','verify','ideas'].includes(studentView)) studentView='home';
   if(studentView==='lectures' && !active) studentView='courses';
   renderTabs('student', TAB_OF[studentView]); ensureBot();
   const greet = (await finalBannerHtml(active)) + `<div class="card" style="max-width:640px;margin:0 auto 18px"><h2>أهلاً ${h(st ? st.full_name : '')} 👋</h2>${codeChip(st)}<p class="small" style="margin-top:8px">${active?'اشتراكك مفعّل ✅ ادخل على تبويب الكورسات.':'ابدأ بالكورس المجاني، وبعدها اشترك في الكورس الأساسي من تبويب الكورسات.'}</p></div>`;
