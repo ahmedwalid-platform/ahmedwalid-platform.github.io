@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><script>(function(){try{var P=new URLSearchParams(location.search).get('promo');if(P)localStorage.setItem('aw_promo',P.slice(0,40))}catch(e){}var B='20261128v';try{fetch('/version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.v!==B&&!/[?&]v=/.test(location.search+'')||(j.v!==B&&location.search.indexOf('v='+j.v)<0)){location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}})();</script>
+<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><script>(function(){try{var P=new URLSearchParams(location.search).get('promo');if(P)localStorage.setItem('aw_promo',P.slice(0,40))}catch(e){}var B='20261128c';try{fetch('/version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.v!==B&&!/[?&]v=/.test(location.search+'')||(j.v!==B&&location.search.indexOf('v='+j.v)<0)){location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="google-site-verification" content="ljd6nUDsgidW-Z4yNcFsUsPwY3ZZld_VHcTIZCJL6eo" />
@@ -329,13 +329,13 @@ function isAdmin(user){ return user && user.email === ADMIN_EMAIL; }
 function v(id){ return document.getElementById(id).value.trim(); }
 function m(id, html){ document.getElementById(id).innerHTML = html; }
 
-function courseHero(cta){
+function courseHero(cta,noPrice){
   return `<div class="hero">
     <h2>دورة أساسيات الفوتوشوب من الصفر 🎨</h2>
     <div>
       <span class="stat">🕗 كل جمعة من 8:00 لـ 9:30 مساءً</span>
-      <span class="stat">💳 السعر: ${(window._course&&window._course.sale!=null)?fmtMoney(window._course.sale)+" جنيه (عرض)":fmtMoney(window._course?window._course.price:1300)+" جنيه"} للكورس كله</span>
-      <span class="stat">🎓 مشروع + شهادة إتمام</span>
+      ${noPrice?'<span class="stat">📝 امتحانات وواجبات وبنك أسئلة</span>':'<span class="stat">💳 السعر: '+((window._course&&window._course.sale!=null)?fmtMoney(window._course.sale)+" جنيه (عرض)":fmtMoney(window._course?window._course.price:1300)+" جنيه")+' للكورس كله</span>'}
+      <span class="stat">🎓 مشروع + شهادة إتمام</span>${noPrice?'<span class="stat">💬 اسأل المدرب وهو يرد عليك</span>':''}
     </div>
     <ul>
       <li>أساسيات البرنامج والتعامل مع الأدوات والطبقات (Layers)</li>
@@ -417,7 +417,7 @@ async function viewLogin(){
 }
 function viewSignup(){
   setMsg(`
-  ${promoBannerHtml()}${courseHero()}
+  ${promoBannerHtml()}${courseHero('',true)}
   <div class="split">
     ${instructorCard()}
     <div class="card" style="margin-top:6px">
@@ -1594,7 +1594,7 @@ function signupFields(pre){ pre=pre||{}; return `<label>الاسم بالكام�
 async function signupValidate(email){ const name=v('name'), age=parseInt(_p2(v('sage')),10); const errs=[]; if(!/^\S{2,}(\s+\S{2,})+$/.test(name)||name.length<5) errs.push('اكتب اسمك بالكامل (اسمين على الأقل).'); if(!/^[0-9]{1,3}$/.test(_p2(v('sage')))||!(age>=5&&age<=100)) errs.push('السن لازم يكون رقم بين 5 و 100.'); const pe=phoneCheck(v('phone'),'رقم موبايلك'); if(pe) errs.push(pe); const ge=phoneCheck(v('sguard'),'رقم موبايل ولي الأمر'); if(ge) errs.push(ge); if(!document.getElementById('sgov').value) errs.push('اختار المحافظة.'); if(v('saddr').length<5) errs.push('اكتب العنوان (5 حروف على الأقل).'); if(email!==null){ const ee=emailCheck(email); if(ee) errs.push(ee); } return errs; }
 const _errBox=a=>msgBox('راجع البيانات دي:<ul style="margin:8px 18px 0;padding:0;line-height:1.9">'+a.map(x=>'<li>'+h(x)+'</li>').join('')+'</ul>','err');
 viewSignup=function(){ setMsg(`
-  ${promoBannerHtml()}${courseHero()}
+  ${promoBannerHtml()}${courseHero('',true)}
   <div class="split">
     ${instructorCard()}
     <div class="card" style="margin-top:6px">
