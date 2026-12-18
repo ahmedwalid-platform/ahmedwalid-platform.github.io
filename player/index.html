@@ -150,7 +150,7 @@ const view = html => { $('view').innerHTML = html; window.scrollTo(0, 0); };
 const box = (t, k) => `<div class="msg ${k || 'info'}">${t}</div>`;
 
 let me = null, student = null, admin = false;
-let lectures = [], courseTitles = {}, curCourse = null;
+let lectures = [], courseTitles = {}, courseList = [], curCourse = null;
 
 /* ---------- helpers ---------- */
 function fmt(sec) {
@@ -188,13 +188,16 @@ async function signedUrl(path) {
 })();
 
 async function loadStudent() {
-  const [{ data: rows }, { data: crs }] = await Promise.all([
+  const [{ data: rows }, { data: crs }, { data: en }] = await Promise.all([
     sb.rpc('student_lectures_v2'),
-    sb.from('courses').select('id,title')
+    sb.from('courses').select('id,title'),
+    sb.from('course_enrollments').select('course_id,status').eq('student_id', me.id)
   ]);
   lectures = (rows || []).map(r => ({ ...r }));
   (crs || []).forEach(c => { courseTitles[c.id] = c.title; });
   if (!courseTitles.photoshop) courseTitles.photoshop = 'دورة أساسيات الفوتوشوب من الصفر';
+  const active = (en || []).filter(x => x.status === 'active').map(x => x.course_id);
+  courseList = active.length ? active : [...new Set(lectures.map(l => l.course_id))];
 }
 
 async function loadAdmin() {
@@ -205,6 +208,7 @@ async function loadAdmin() {
   (crs || []).forEach(c => { courseTitles[c.id] = c.title; });
   if (!courseTitles.photoshop) courseTitles.photoshop = 'دورة أساسيات الفوتوشوب من الصفر';
   lectures = (rows || []).map(r => ({ ...r, unlocked: true, complete: false, done: false, views: 0, max_views: 0 }));
+  courseList = (crs || []).map(c => c.id);
 }
 
 /* ---------- login ---------- */
@@ -241,7 +245,7 @@ function renderNeedProfile() {
 
 /* ---------- home ---------- */
 function renderHome() {
-  const courses = [...new Set(lectures.map(l => l.course_id))];
+  const courses = (courseList && courseList.length ? courseList : [...new Set(lectures.map(l => l.course_id))]);
   const preferred = courses.includes('photoshop') ? 'photoshop' : courses[0];
   if (!curCourse || !courses.includes(curCourse)) curCourse = preferred || 'photoshop';
   const mine = lectures.filter(l => l.course_id === curCourse);
