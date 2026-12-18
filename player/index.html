@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0f1d">
+<title>مشغل المحاضرات | أحمد وليد</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/media/favicon-32.png">
+<link rel="apple-touch-icon" href="/media/apple-touch-icon.png">
+<link rel="manifest" href="/player/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="المشغل">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',system-ui,Tahoma,sans-serif}
+html{background:#0b0f1d}
+body{background:
+ radial-gradient(900px 520px at 92% -6%,rgba(236,72,153,.26),transparent),
+ radial-gradient(820px 520px at -8% 32%,rgba(139,92,246,.24),transparent),
+ radial-gradient(760px 520px at 108% 78%,rgba(20,184,166,.20),transparent),
+ radial-gradient(700px 520px at 24% 116%,rgba(245,158,11,.18),transparent),
+ linear-gradient(180deg,#0b0f1d,#10142a 55%,#0b0f1d);
+ background-attachment:fixed;color:#eef0fa;min-height:100vh;-webkit-tap-highlight-color:transparent}
+a{color:#c4b5fd}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:rgba(11,15,29,.82);backdrop-filter:blur(14px);border-bottom:1px solid rgba(236,72,153,.22)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:40px;height:40px;border-radius:11px;object-fit:cover;box-shadow:0 6px 18px rgba(251,191,36,.25)}
+.brand b{display:block;font-size:16px;font-weight:900;background:linear-gradient(90deg,#f472b6,#a78bfa,#34d399);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.brand span{display:block;font-size:11.5px;color:#9aa3c7;margin-top:-2px}
+.top-actions{display:flex;gap:8px;align-items:center;flex:0 0 auto}
+.btn{background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff;border:none;padding:11px 18px;border-radius:12px;font-size:14.5px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(236,72,153,.32);transition:transform .15s,box-shadow .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+.btn.ghost{background:rgba(139,92,246,.12);border:1px solid rgba(167,139,250,.45);box-shadow:none;color:#d6c9fd}
+.btn.gold{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#241a02;box-shadow:0 4px 16px rgba(251,191,36,.3)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 40px}
+.card{background:rgba(255,255,255,.045);border:1px solid rgba(167,139,250,.20);border-radius:18px;padding:18px;margin-bottom:16px}
+.card h2{font-size:20px;font-weight:900;margin-bottom:10px}
+.card h3{font-size:17px;font-weight:800}
+.small{font-size:13.5px;color:#a9b1d0;line-height:1.75}
+.center{text-align:center}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.badge.ok{background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(16,185,129,.4)}
+.badge.wait{background:rgba(251,191,36,.16);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}
+.badge.lock{background:rgba(148,163,184,.14);color:#c3cbe4;border:1px solid rgba(148,163,184,.35)}
+.msg{padding:11px 14px;border-radius:12px;font-size:14px;margin-bottom:12px;line-height:1.7}
+.msg.err{background:rgba(239,68,68,.13);border:1px solid rgba(239,68,68,.4);color:#fca5a5}
+.msg.ok{background:rgba(16,185,129,.13);border:1px solid rgba(16,185,129,.4);color:#6ee7b7}
+.msg.info{background:rgba(56,189,248,.11);border:1px solid rgba(56,189,248,.35);color:#bae6fd}
+.msg.warn{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.42);color:#fde68a}
+label{display:block;font-size:13.5px;color:#b9c0dc;margin:14px 0 6px;font-weight:700}
+input,textarea,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(167,139,250,.32);background:rgba(10,14,28,.75);color:#eef0fa;font-size:15px;font-family:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(139,92,246,.18)}
+input[dir=ltr],textarea[dir=ltr]{direction:ltr;text-align:left}
+input[type=file]{padding:12px;background:rgba(139,92,246,.10);border-style:dashed}
+.pbar{height:12px;border-radius:999px;background:rgba(148,163,184,.18);overflow:hidden;margin:10px 0}
+.pbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#10b981,#34d399);transition:width .4s}
+.upbar{height:9px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden;margin:10px 0}
+.upbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ec4899,#8b5cf6);transition:width .25s}
+.lec{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;border:1px solid rgba(148,163,184,.22);background:rgba(255,255,255,.03);margin-bottom:10px;transition:border-color .15s,background .15s}
+.lec:hover{border-color:rgba(167,139,250,.5);background:rgba(139,92,246,.07)}
+.lec.locked{opacity:.6}
+.lec .num{flex:0 0 46px;width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;background:linear-gradient(135deg,rgba(236,72,153,.25),rgba(139,92,246,.25));border:1px solid rgba(167,139,250,.35)}
+.lec.done .num{background:linear-gradient(135deg,rgba(16,185,129,.3),rgba(13,148,136,.3));border-color:rgba(16,185,129,.5)}
+.lec .body{flex:1 1 auto;min-width:0}
+.lec .body h4{font-size:15.5px;font-weight:800;margin-bottom:4px;line-height:1.5}
+.lec .body p{font-size:12.5px;color:#9aa3c7}
+.lec .act{flex:0 0 auto;display:flex;gap:6px;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.empty{padding:34px 20px;text-align:center}
+.empty .ic{font-size:52px;line-height:1;margin-bottom:12px;filter:drop-shadow(0 8px 20px rgba(236,72,153,.35))}
+.empty h3{font-size:19px;margin-bottom:8px}
+/* player */
+.stage{background:#05070f;border-radius:18px;overflow:hidden;border:1px solid rgba(167,139,250,.28);box-shadow:0 18px 50px rgba(0,0,0,.5);margin-bottom:16px}
+.vidwrap{position:relative;background:#000;aspect-ratio:16/9;width:100%}
+.vidwrap video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
+.wm{position:absolute;z-index:3;pointer-events:none;direction:ltr;font:700 clamp(11px,2.1vw,17px) Tahoma,Arial;color:rgba(255,255,255,.32);text-shadow:0 0 4px rgba(0,0,0,.75);white-space:nowrap;transition:top 2.6s ease,left 2.6s ease;top:12%;left:10%}
+.wm2{position:absolute;z-index:3;pointer-events:none;bottom:10px;left:10px;direction:ltr;font:600 clamp(9px,1.6vw,12px) Tahoma,Arial;color:rgba(255,255,255,.22);text-shadow:0 0 3px rgba(0,0,0,.7)}
+.bigplay{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;background:rgba(4,6,14,.3);cursor:pointer;transition:opacity .2s}
+.bigplay span{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;background:linear-gradient(135deg,rgba(236,72,153,.92),rgba(139,92,246,.92));box-shadow:0 10px 30px rgba(236,72,153,.45);padding-left:4px}
+.bigplay.off{opacity:0;pointer-events:none}
+.ctrls{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(180deg,#0b1020,#070a14);border-top:1px solid rgba(167,139,250,.16);flex-wrap:wrap}
+.ctrls button{background:rgba(255,255,255,.07);border:1px solid rgba(167,139,250,.22);color:#e7e9f7;border-radius:10px;width:40px;height:38px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.ctrls button:hover{background:rgba(139,92,246,.25)}
+.ctrls .pp{width:48px;background:linear-gradient(135deg,#ec4899,#8b5cf6);border:none;color:#fff}
+.seek{flex:1 1 200px;min-width:120px;display:flex;align-items:center;gap:8px;direction:ltr}
+.seek input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:999px;background:rgba(148,163,184,.3);outline:none;padding:0;border:none;flex:1 1 auto}
+.seek input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#f472b6;box-shadow:0 0 0 4px rgba(236,72,153,.25);cursor:pointer}
+.seek input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-radius:50%;background:#f472b6;cursor:pointer}
+.tm{font-size:12px;color:#a9b1d0;direction:ltr;font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
+.spd{background:rgba(255,255,255,.07);border:1px solid rgba(167,139,250,.22);color:#e7e9f7;border-radius:10px;height:38px;padding:0 8px;font-size:13px;font-family:inherit;cursor:pointer;width:auto;direction:ltr}
+.spd option{background:#0b1020}
+.whead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.whead h2{font-size:19px;font-weight:900;line-height:1.5}
+.ribbon{position:fixed;top:0;left:0;right:0;z-index:50;background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#241a02;font-weight:900;font-size:13px;text-align:center;padding:6px}
+.ribbon+.top{margin-top:29px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}.brand b{font-size:14px}.wrap{padding:14px 12px 34px}
+.ctrls{gap:8px;padding:9px 10px}.seek{flex:1 1 100%;order:-1}.ctrls button{width:38px;height:36px}.ctrls .pp{width:46px}}
+.hide{display:none!important}
+.foot{text-align:center;padding:6px 0 10px;font-size:12px;color:#7c85a8}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">
+    <img src="/media/logo.png" alt="AW">
+    <div><b>مشغل المحاضرات</b><span>أحمد وليد · كورس الفوتوشوب</span></div>
+  </div>
+  <div class="top-actions">
+    <button class="btn ghost sm" id="instBtn" style="display:none">📲 تثبيت</button>
+    <a class="btn ghost sm" href="/" id="backApp" style="display:none">المنصة</a>
+    <button class="btn ghost sm" id="logoutBtn" style="display:none">خروج</button>
+  </div>
+</div>
+<main class="wrap" id="view"></main>
+<div class="foot">المحتوى لاستخدامك الشخصي بس. ممنوع تسجيل أو مشاركة الفيديوهات.</div>
+
+<script>
+/* ============================================================
+   Ahmed Walid · lecture player  (/player/)
+   Plays the course lectures from storage the owner controls.
+   Files are uploaded to the platform's own private bucket and
+   handed to the browser as short-lived signed links, only after
+   the student's account is checked. Nothing is public.
+   ============================================================ */
+const SUPABASE_URL = 'https://ynlyugdjbncerwemyihg.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlubHl1Z2RqYm5jZXJ3ZW15aWhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MDQyODUsImV4cCI6MjExMTI4MDI4NX0._1lOk-j8DnP_SyQlQGqEYC1LLZbgh9RAvmwwRHLyifQ';
+const BUCKET = 'lectures';
+const ADMIN_EMAIL = 'walidamen087@gmail.com';
+const SIGN_TTL = 4 * 60 * 60;            /* signed link lives 4 hours, one lecture */
+const MAX_UPLOAD = 50 * 1024 * 1024;     /* current platform storage cap per file */
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+const QS = new URLSearchParams(location.search);
+const DEMO = QS.get('demo');             /* ?demo=1 filled preview · ?demo=empty empty state */
+const IS_DEMO = DEMO === '1' || DEMO === 'empty';
+const DEMO_FILE = '/player/preview-sample.mp4';
+
+const $ = id => document.getElementById(id);
+const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const view = html => { $('view').innerHTML = html; window.scrollTo(0, 0); };
+const box = (t, k) => `<div class="msg ${k || 'info'}">${t}</div>`;
+
+let me = null, student = null, admin = false;
+let lectures = [], courseTitles = {}, curCourse = null;
+
+/* ---------- helpers ---------- */
+function fmt(sec) {
+  sec = Math.max(0, Math.round(sec || 0));
+  const hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
+  const p = n => String(n).padStart(2, '0');
+  return hh ? hh + ':' + p(mm) + ':' + p(ss) : mm + ':' + p(ss);
+}
+const mins = s => (s ? Math.round(s / 60) + ' دقيقة' : '');
+const isPath = u => !!u && !/^https?:\/\//i.test(u);
+
+async function signedUrl(path) {
+  const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, SIGN_TTL);
+  if (error || !data) return '';
+  return data.signedUrl;
+}
+
+/* ---------- boot ---------- */
+(async function boot() {
+  if (IS_DEMO) return demoBoot();
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return renderLogin();
+  me = session.user;
+  admin = me.email === ADMIN_EMAIL;
+  $('backApp').style.display = '';
+  $('logoutBtn').style.display = '';
+  if (admin) { await loadAdmin(); }
+  else {
+    const { data: st } = await sb.from('students').select('id,full_name,phone,student_code').eq('id', me.id).maybeSingle();
+    if (!st || !st.full_name) return renderNeedProfile();
+    student = st;
+    await loadStudent();
+  }
+  renderHome();
+})();
+
+async function loadStudent() {
+  const [{ data: rows }, { data: crs }] = await Promise.all([
+    sb.rpc('student_lectures_v2'),
+    sb.from('courses').select('id,title')
+  ]);
+  lectures = (rows || []).map(r => ({ ...r }));
+  (crs || []).forEach(c => { courseTitles[c.id] = c.title; });
+  if (!courseTitles.photoshop) courseTitles.photoshop = 'دورة أساسيات الفوتوشوب من الصفر';
+}
+
+async function loadAdmin() {
+  const [{ data: rows }, { data: crs }] = await Promise.all([
+    sb.from('lectures').select('id,course_id,title,description,video_url,duration_sec,sort_order,publish_at').order('sort_order').order('id'),
+    sb.from('courses').select('id,title')
+  ]);
+  (crs || []).forEach(c => { courseTitles[c.id] = c.title; });
+  if (!courseTitles.photoshop) courseTitles.photoshop = 'دورة أساسيات الفوتوشوب من الصفر';
+  lectures = (rows || []).map(r => ({ ...r, unlocked: true, complete: false, done: false, views: 0, max_views: 0 }));
+}
+
+/* ---------- login ---------- */
+function renderLogin() {
+  view(`<div class="card" style="max-width:520px;margin:20px auto 0">
+    <h2>تسجيل الدخول</h2>
+    <p class="small" style="margin-bottom:6px">ادخل بنفس إيميل وكلمة سر المنصة، ومحاضراتك هتظهر هنا.</p>
+    <div id="lm"></div>
+    <label>البريد الإلكتروني</label>
+    <input id="email" type="email" dir="ltr" placeholder="example@gmail.com" autocomplete="username">
+    <label>كلمة السر</label>
+    <input id="pass" type="password" dir="ltr" autocomplete="current-password">
+    <button class="btn" style="width:100%;margin-top:18px" id="lgBtn">دخول</button>
+    <p class="small center" style="margin-top:14px">لسه معندكش حساب؟ <a href="/">سجّل من المنصة</a></p>
+    <p class="small center">نسيت كلمة السر؟ <a href="/">اطلب كود من المنصة</a></p>
+  </div>`);
+  $('lgBtn').onclick = async () => {
+    const em = $('email').value.trim(), pw = $('pass').value;
+    if (!em || !pw) { $('lm').innerHTML = box('اكتب الإيميل وكلمة السر', 'err'); return; }
+    $('lgBtn').disabled = true; $('lgBtn').textContent = 'بيدخل...';
+    const { error } = await sb.auth.signInWithPassword({ email: em, password: pw });
+    if (error) { $('lgBtn').disabled = false; $('lgBtn').textContent = 'دخول'; $('lm').innerHTML = box('الإيميل أو كلمة السر غلط. جرّب تاني.', 'err'); return; }
+    location.reload();
+  };
+}
+
+function renderNeedProfile() {
+  view(`<div class="card" style="max-width:520px;margin:20px auto 0">
+    <h2>حسابك ناقص بيانات</h2>
+    <p class="small">كمّل بياناتك من المنصة الأول، وبعدها ارجع هنا وهتلاقي محاضراتك.</p>
+    <a class="btn" style="display:inline-block;margin-top:14px" href="/">افتح المنصة</a>
+  </div>`);
+}
+
+/* ---------- home ---------- */
+function renderHome() {
+  const courses = [...new Set(lectures.map(l => l.course_id))];
+  if (!curCourse || !courses.includes(curCourse)) curCourse = courses[0] || 'photoshop';
+  const mine = lectures.filter(l => l.course_id === curCourse);
+  const total = mine.length, done = mine.filter(l => l.complete).length;
+  const pct = total ? Math.round(done * 100 / total) : 0;
+  const next = mine.find(l => l.unlocked && !l.complete);
+
+  const head = IS_DEMO
+    ? `<div class="card" style="border-color:rgba(251,191,36,.5)">
+        <h2>معاينة التصميم</h2>
+        <p class="small">نسخة تجريبية عشان تشوف شكل المشغل قبل ما ترفع أول محاضرة. البيانات هنا وهمية.</p>
+      </div>`
+    : `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <h2 style="margin:0">أهلاً ${h(student ? student.full_name : 'أحمد')} 👋</h2>
+            <p class="small" style="margin-top:4px">${student && student.student_code ? 'كودك: <b dir="ltr">' + h(student.student_code) + '</b>' : (admin ? 'انت داخل كأدمن: المشاهدة مش بتتحسب على أي طالب.' : '')}</p>
+          </div>
+          ${next ? `<button class="btn gold" data-play="${next.id}">⏩ كمّل: ${h(next.title)}</button>` : ''}
+        </div>
+        ${total ? `<div class="pbar"><i style="width:${pct}%"></i></div><p class="small">${done} من ${total} محاضرات خلصتها (${pct}%)</p>` : ''}
+      </div>`;
+
+  const chips = courses.length > 1 ? `<div class="chips">${courses.map(c =>
+    `<button class="btn ${c === curCourse ? '' : 'ghost'} sm" data-course="${h(c)}">${h(courseTitles[c] || c)}</button>`).join('')}</div>` : '';
+
+  const list = mine.length ? mine.map((l, i) => lectureRow(l, i)).join('') : emptyBlock();
+  const add = (admin && !IS_DEMO) ? addPanel() : (IS_DEMO ? addPanelPreview() : '');
+
+  view(`${head}${chips}
+    <div class="card">
+      <h2 style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <span>📚 المحاضرات</span><span class="small" style="font-weight:600">${total ? total + ' محاضرة' : ''}</span>
+      </h2>
+      ${list}
+    </div>
+    ${add}`);
+
+  document.querySelectorAll('[data-course]').forEach(b => b.onclick = () => { curCourse = b.dataset.course; renderHome(); });
+  document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => openLecture(Number(b.dataset.play)));
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteLecture(Number(b.dataset.del)));
+  if (admin && !IS_DEMO) wireAddPanel();
+}
+
+function lectureRow(l, i) {
+  const locked = !l.unlocked;
+  const left = l.max_views > 0 ? Math.max(0, l.max_views - (l.views || 0)) : null;
+  const out = l.max_views > 0 && (l.views || 0) >= l.max_views;
+  const badge = l.complete ? '<span class="badge ok">خلصتها ✅</span>'
+    : locked ? '<span class="badge lock">🔒 مقفولة</span>'
+      : l.done ? '<span class="badge wait">اتفرجت · مش مكتملة</span>'
+        : '<span class="badge wait">جديدة</span>';
+  const meta = [
+    l.duration_sec ? mins(l.duration_sec) : '',
+    left !== null ? (out ? 'خلصت مرات المشاهدة' : 'متبقي ' + left + ' من ' + l.max_views + ' مشاهدات') : '',
+    admin && l.publish_at && new Date(l.publish_at) > new Date() ? '⏰ هتظهر ' + new Date(l.publish_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : ''
+  ].filter(Boolean).join(' · ');
+  const action = locked
+    ? '<span class="small">خلّص اللي قبلها</span>'
+    : out ? '<span class="small" style="color:#fca5a5">كلّم أحمد</span>'
+      : `<button class="btn sm ${l.complete ? 'ghost' : ''}" data-play="${l.id}">${l.complete ? '🔁 إعادة' : '▶ شاهد'}</button>`;
+  const del = admin && !IS_DEMO ? `<button class="btn ghost sm" data-del="${l.id}" title="حذف المحاضرة">🗑</button>` : '';
+  return `<div class="lec ${locked ? 'locked' : ''} ${l.complete ? 'done' : ''}">
+    <div class="num">${l.complete ? '✓' : (locked ? '🔒' : i + 1)}</div>
+    <div class="body"><h4>${h(l.title)} ${badge}</h4><p>${h(meta || l.description || '')}</p></div>
+    <div class="act">${action}${del}</div>
+  </div>`;
+}
+
+function emptyBlock() {
+  const extra = (admin || IS_DEMO)
+    ? `<p class="small" style="margin-top:10px">انت الأدمن: ارفع أول محاضرة من الفورم اللي تحت، وهتظهر هنا على طول.</p>`
+    : `<p class="small" style="margin-top:10px">أول ما أحمد يرفع أول محاضرة هتلاقيها هنا.</p>`;
+  return `<div class="empty">
+    <div class="ic">🎬</div>
+    <h3>المحاضرات لسه بتتجهز</h3>
+    <p class="small">مفيش محاضرات متنزلة على الكورس ده لحد دلوقتي.</p>
+    ${extra}
+  </div>`;
+}
+
+/* ---------- admin: upload + add ---------- */
+function addPanel() {
+  return `<div class="card" id="addCard">
+    <h2>⬆️ رفع محاضرة</h2>
+    <p class="small">اختار ملف الفيديو من جهازك، اكتب اسم المحاضرة، واضغط رفع. الملف بيتخزن في مساحة المنصة وبيتشغّل من هنا بس للطلبة المسجلين.</p>
+    <div id="am"></div>
+    <label>ملف الفيديو</label>
+    <input id="afile" type="file" accept="video/*">
+    <label>اسم المحاضرة</label>
+    <input id="atitle" placeholder="المحاضرة 1: مقدمة وأدوات الفوتوشوب">
+    <div class="grid2">
+      <div><label>مرات المشاهدة لكل طالب</label><input id="aviews" inputmode="numeric" dir="ltr" value="5"></div>
+      <div><label>الكورس</label><select id="acourse"></select></div>
+    </div>
+    <label>وصف قصير (اختياري)</label>
+    <input id="adesc" placeholder="إيه اللي هنتعلمه في المحاضرة دي">
+    <div class="upbar" id="upbar" style="display:none"><i id="upfill"></i></div>
+    <div id="upnote" class="small"></div>
+    <button class="btn" style="width:100%;margin-top:16px" id="addBtn">رفع وإضافة المحاضرة</button>
+  </div>`;
+}
+function addPanelPreview() {
+  return `<div class="card" style="opacity:.72">
+    <h2>⬆️ رفع محاضرة</h2>
+    <p class="small">دي معاينة بس. الفورم الحقيقي بيظهرلك وانت داخل بحسابك.</p>
+    <label>ملف الفيديو</label><input type="file" disabled>
+    <label>اسم المحاضرة</label><input disabled placeholder="المحاضرة 1: مقدمة وأدوات الفوتوشوب">
+    <button class="btn" style="width:100%;margin-top:16px" disabled>رفع وإضافة المحاضرة</button>
+  </div>`;
+}
+
+function wireAddPanel() {
+  const sel = $('acourse');
+  const ids = [...new Set(lectures.map(l => l.course_id))];
+  if (!ids.includes('photoshop')) ids.unshift('photoshop');
+  sel.innerHTML = ids.map(c => `<option value="${h(c)}" ${c === curCourse ? 'selected' : ''}>${h(courseTitles[c] || c)}</option>`).join('');
+
+  $('afile').onchange = () => {
+    const f = $('afile').files[0];
+    if (!f) return;
+    $('upnote').innerHTML = `${(f.size / 1048576).toFixed(1)} ميجا`;
+    if (f.size > MAX_UPLOAD) {
+      $('am').innerHTML = box(`الملف ${(f.size / 1048576).toFixed(0)} ميجا، وأكبر حجم مسموح على الخطة الحالية ${MAX_UPLOAD / 1048576} ميجا. لازم نكبر المساحة الأول (الرسالة فيها الاختيارات والتكلفة).`, 'warn');
+    } else { $('am').innerHTML = ''; }
+  };
+
+  $('addBtn').onclick = async () => {
+    const f = $('afile').files[0];
+    const t = $('atitle').value.trim();
+    if (!f) { $('am').innerHTML = box('اختار ملف الفيديو الأول', 'err'); return; }
+    if (t.length < 3) { $('am').innerHTML = box('اكتب اسم المحاضرة', 'err'); return; }
+    if (f.size > MAX_UPLOAD) { $('am').innerHTML = box('الملف أكبر من المساحة المتاحة حالياً. محتاجين نكبر المساحة الأول.', 'warn'); return; }
+
+    const course = $('acourse').value || 'photoshop';
+    const ext = (f.name.match(/\.[a-z0-9]{2,5}$/i) || ['.mp4'])[0].toLowerCase();
+    const path = `${course}/${Date.now()}${ext}`;
+    const dur = await fileDuration(f);
+
+    $('addBtn').disabled = true; $('addBtn').textContent = 'بيرفع...';
+    $('upbar').style.display = '';
+    const ok = await uploadWithProgress(f, path, pct => {
+      $('upfill').style.width = pct + '%';
+      $('upnote').innerHTML = 'اترفع ' + pct + '%';
+    });
+    if (!ok) {
+      $('addBtn').disabled = false; $('addBtn').textContent = 'رفع وإضافة المحاضرة';
+      $('am').innerHTML = box('الرفع ماقفلش. جرّب تاني، ولو الملف كبير صغّره الأول.', 'err');
+      return;
+    }
+
+    const v = parseInt($('aviews').value, 10);
+    const order = lectures.filter(l => l.course_id === course).reduce((a, l) => Math.max(a, Number(l.sort_order) || 0), 0) + 10;
+    const { error } = await sb.from('lectures').insert({
+      course_id: course,
+      title: t,
+      description: $('adesc').value.trim(),
+      video_url: path,
+      video_url2: null,
+      sort_order: order,
+      duration_sec: dur || null,
+      max_views: isNaN(v) ? 5 : Math.max(0, v)
+    });
+    if (error) {
+      await sb.storage.from(BUCKET).remove([path]);
+      $('addBtn').disabled = false; $('addBtn').textContent = 'رفع وإضافة المحاضرة';
+      $('am').innerHTML = box(h(error.message), 'err');
+      return;
+    }
+    try { await sb.rpc('admin_log', { p_action: 'إضافة محاضرة', p_name: '-', p_reason: t, p_student: null }); } catch (e) {}
+    await loadAdmin();
+    renderHome();
+    $('upnote').innerHTML = '';
+    $('upbar').style.display = 'none';
+  };
+}
+
+function fileDuration(file) {
+  return new Promise(res => {
+    const v = document.createElement('video');
+    v.preload = 'metadata';
+    v.onloadedmetadata = () => res(Math.round(v.duration) || 0);
+    v.onerror = () => res(0);
+    v.src = URL.createObjectURL(file);
+    setTimeout(() => res(0), 8000);
+  });
+}
+
+async function uploadWithProgress(file, path, onPct) {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return false;
+  return new Promise(resolve => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${SUPABASE_URL}/storage/v1/object/${BUCKET}/${encodeURI(path)}`);
+    xhr.setRequestHeader('Authorization', 'Bearer ' + session.access_token);
+    xhr.setRequestHeader('x-upsert', 'false');
+    xhr.setRequestHeader('cache-control', 'max-age=3600');
+    xhr.setRequestHeader('Content-Type', file.type || 'video/mp4');
+    xhr.upload.onprogress = e => { if (e.lengthComputable) onPct(Math.round(e.loaded * 100 / e.total)); };
+    xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300);
+    xhr.onerror = () => resolve(false);
+    xhr.send(file);
+  });
+}
+
+async function deleteLecture(id) {
+  const l = lectures.find(x => Number(x.id) === Number(id));
+  if (!l) return;
+  if (!confirm('متأكد من حذف المحاضرة؟')) return;
+  await sb.from('lectures').delete().eq('id', id);
+  if (isPath(l.video_url)) { try { await sb.storage.from(BUCKET).remove([l.video_url]); } catch (e) {} }
+  try { await sb.rpc('admin_log', { p_action: 'حذف محاضرة', p_name: '-', p_reason: l.title, p_student: null }); } catch (e) {}
+  await loadAdmin();
+  renderHome();
+}
+
+/* ---------- watch ---------- */
+let vEl = null, session = null, counted = false, maxSeen = 0, curId = null, posKey = '';
+
+function lectureById(id) { return lectures.find(l => Number(l.id) === Number(id)); }
+
+async function openLecture(id) {
+  const l = lectureById(id);
+  if (!l) return;
+  curId = id;
+  posKey = 'awp.pos.' + id;
+
+  let src = '';
+  if (IS_DEMO) src = DEMO_FILE;
+  else {
+    let raw = l.video_url;
+    if (!raw) { const { data } = await sb.from('lectures').select('video_url').eq('id', id).maybeSingle(); raw = data && data.video_url; }
+    if (!raw) { view(box('المحاضرة دي مش متسجلة على ملف فيديو. كلّم أحمد.', 'err')); return; }
+    src = isPath(raw) ? await signedUrl(raw) : raw;
+    if (!src) { view(box('مش قادر أجيب الفيديو دلوقتي. جرّب تحدّث الصفحة.', 'err')); return; }
+  }
+
+  const sibs = lectures.filter(x => x.course_id === l.course_id);
+  const idx = sibs.findIndex(x => Number(x.id) === Number(id));
+  const nextL = sibs[idx + 1];
+
+  view(`
+  <div class="whead">
+    <div>
+      <h2>${h(l.title)}</h2>
+      <p class="small">${h(courseTitles[l.course_id] || '')} · محاضرة ${idx + 1} من ${sibs.length}${l.duration_sec ? ' · ' + mins(l.duration_sec) : ''}</p>
+    </div>
+    <button class="btn ghost sm" id="backHome">← كل المحاضرات</button>
+  </div>
+  <div class="stage" id="stage">
+    <div class="vidwrap" id="vidwrap">
+      <video id="nv" playsinline webkit-playsinline preload="metadata" src="${h(src)}" controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture></video>
+      <div class="wm" id="wm"></div>
+      <div class="wm2" id="wm2"></div>
+      <div class="bigplay" id="bigplay"><span>▶</span></div>
+    </div>
+    <div class="ctrls">
+      <button class="pp" id="cPlay">▶</button>
+      <button id="cBack" title="10 ثواني ورا">⏪</button>
+      <button id="cFwd" title="10 ثواني قدام">⏩</button>
+      <div class="seek">
+        <span class="tm" id="tNow">0:00</span>
+        <input type="range" id="seek" min="0" max="1000" value="0" step="1">
+        <span class="tm" id="tEnd">0:00</span>
+      </div>
+      <select class="spd" id="spd" title="سرعة التشغيل">
+        <option value="0.75">0.75×</option><option value="1" selected>1×</option>
+        <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+      </select>
+      <button id="cFull" title="ملء الشاشة">⛶</button>
+    </div>
+  </div>
+  <div id="wmsg"></div>
+  <div class="card">
+    ${l.description ? `<p class="small" style="font-size:14.5px;color:#cdd3ea">${h(l.description)}</p>` : ''}
+    <div class="row" style="margin-top:12px">
+      ${nextL ? `<button class="btn ghost" id="goNext">المحاضرة اللي بعدها ←</button>` : ''}
+      <a class="btn ghost" href="/">الواجب والامتحان على المنصة</a>
+    </div>
+    <p class="small" style="margin-top:12px">${l.max_views > 0 && !admin && !IS_DEMO ? `👁️ ليك ${Math.max(0, l.max_views - (l.views || 0))} من ${l.max_views} مشاهدات على المحاضرة دي.` : ''}</p>
+  </div>`);
+
+  $('backHome').onclick = () => { stopPlayer(); renderHome(); };
+  if (nextL) $('goNext').onclick = () => { stopPlayer(); openLecture(nextL.id); };
+
+  paintWatermark();
+  startPlayer();
+}
+
+function paintWatermark() {
+  const txt = IS_DEMO ? '01234567890 · 000000' : (student ? ((student.phone || '') + ' · ' + (student.student_code || '')) : (me ? me.email : ''));
+  const wm = $('wm'), wm2 = $('wm2');
+  if (!wm) return;
+  wm.textContent = txt; wm2.textContent = txt;
+  let k = 0;
+  const iv = setInterval(() => {
+    if (!document.body.contains(wm)) return clearInterval(iv);
+    k++;
+    wm.style.top = (8 + Math.random() * 74) + '%';
+    wm.style.left = (4 + Math.random() * 62) + '%';
+    wm.style.opacity = k % 3 ? '1' : '.45';
+  }, 4200);
+}
+
+function stopPlayer() {
+  try { if (vEl) { vEl.pause(); vEl.removeAttribute('src'); vEl.load(); } } catch (e) {}
+  vEl = null; session = null; counted = false; maxSeen = 0;
+}
+
+async function startPlayer() {
+  vEl = $('nv');
+  if (!vEl) return;
+
+  if (!IS_DEMO && !admin) {
+    const pl = await sb.rpc('lecture_play', { p_id: curId });
+    if (pl.error) {
+      const limit = /limit/i.test(pl.error.message || '');
+      $('wmsg').innerHTML = box(limit ? 'خلصت مرات مشاهدة المحاضرة دي. كلّم أحمد لو محتاج مرات زيادة.' : 'مش قادر أفتح المحاضرة دلوقتي. جرّب تاني أو كلّم أحمد.', 'err');
+      vEl.removeAttribute('src'); vEl.load();
+      return;
+    }
+    session = pl.data;
+  }
+
+  vEl.oncontextmenu = () => false;
+  vEl.addEventListener('loadedmetadata', () => {
+    $('tEnd').textContent = fmt(vEl.duration);
+    const saved = Number(localStorage.getItem(posKey) || 0);
+    if (saved > 15 && saved < vEl.duration - 20) { vEl.currentTime = saved; toastResume(); }
+  });
+  vEl.addEventListener('timeupdate', () => {
+    if (!vEl.seeking && vEl.currentTime > maxSeen && vEl.currentTime - maxSeen < 2.5) maxSeen = vEl.currentTime;
+    if (vEl.duration) {
+      $('seek').value = Math.round(vEl.currentTime / vEl.duration * 1000);
+      $('tNow').textContent = fmt(vEl.currentTime);
+      if (maxSeen >= vEl.duration * 0.5) countView(vEl.duration);
+    }
+    savePos();
+  });
+  vEl.addEventListener('seeking', () => { if (vEl.currentTime > maxSeen + 1.5) vEl.currentTime = maxSeen; });
+  vEl.addEventListener('play', () => { $('cPlay').textContent = '⏸'; $('bigplay').classList.add('off'); });
+  vEl.addEventListener('pause', () => { $('cPlay').textContent = '▶'; $('bigplay').classList.remove('off'); });
+  vEl.addEventListener('ended', finishLecture);
+  vEl.addEventListener('error', () => { $('wmsg').innerHTML = box('الفيديو مش بيتحمّل. جرّب تحدّث الصفحة، ولو المشكلة كملت كلّم أحمد.', 'err'); });
+  wireControls();
+}
+
+function toastResume() { const m = $('wmsg'); if (m && !m.innerHTML) m.innerHTML = box('كمّلت من آخر مكان وقفت عنده.', 'info'); }
+function savePos() { if (!vEl || !vEl.currentTime || vEl.currentTime < 5) return; try { localStorage.setItem(posKey, String(Math.floor(vEl.currentTime))); } catch (e) {} }
+
+async function countView(dur) {
+  if (counted || !session || IS_DEMO || admin) return;
+  counted = true;
+  const { error } = await sb.rpc('lecture_half', { p_session: session, p_dur: Math.round(dur || 0) });
+  if (error) { counted = false; return; }
+  const l = lectureById(curId); if (l) l.views = (l.views || 0) + 1;
+}
+
+async function finishLecture() {
+  if (!IS_DEMO && !admin) {
+    const { error } = await sb.rpc('lecture_done', { p_id: curId, p_dur: Math.round(maxSeen || 0) });
+    if (error) { $('wmsg').innerHTML = box('مقدرناش نسجل إنك خلصت. شغّل الفيديو لآخره من غير ما تقدّم.', 'err'); return; }
+  }
+  const l = lectureById(curId);
+  if (l) l.complete = true;
+  const sibs = lectures.filter(x => x.course_id === l.course_id);
+  const i = sibs.findIndex(x => Number(x.id) === Number(curId));
+  const nextL = sibs[i + 1];
+  if (nextL && !IS_DEMO) nextL.unlocked = true;
+  $('wmsg').innerHTML = box('🎉 برافو! خلصت المحاضرة.' + (nextL ? ' اللي بعدها اتفتحت.' : ''), 'ok');
+  if (nextL) {
+    const b = document.createElement('button');
+    b.className = 'btn gold'; b.style.marginTop = '10px';
+    b.textContent = '▶ المحاضرة اللي بعدها: ' + nextL.title;
+    b.onclick = () => { stopPlayer(); openLecture(nextL.id); };
+    $('wmsg').appendChild(b);
+  }
+  try { localStorage.removeItem(posKey); } catch (e) {}
+}
+
+function wireControls() {
+  const play = () => { if (!vEl) return; vEl.paused ? vEl.play().catch(() => {}) : vEl.pause(); };
+  $('cPlay').onclick = play;
+  $('bigplay').onclick = play;
+  $('cBack').onclick = () => { if (vEl) { const t = Math.max(0, vEl.currentTime - 10); vEl.currentTime = t; maxSeen = Math.min(maxSeen, t + 3); } };
+  $('cFwd').onclick = () => { if (vEl) { const t = Math.min(vEl.currentTime + 10, maxSeen + 10); if (t <= maxSeen + 3) vEl.currentTime = t; } };
+  $('seek').oninput = e => {
+    if (!vEl || !vEl.duration) return;
+    const target = vEl.duration * (Number(e.target.value) / 1000);
+    if (target > maxSeen + 3) { e.target.value = Math.round(maxSeen / vEl.duration * 1000); return; }
+    vEl.currentTime = target;
+  };
+  $('spd').onchange = e => { if (vEl) vEl.playbackRate = Number(e.target.value); };
+  $('cFull').onclick = () => {
+    const st = $('stage');
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (st.requestFullscreen) st.requestFullscreen();
+    else if (vEl && vEl.webkitEnterFullscreen) vEl.webkitEnterFullscreen();
+  };
+  document.onkeydown = e => {
+    if (!document.body.contains($('stage'))) { document.onkeydown = null; return; }
+    if (/input|textarea|select/i.test(e.target.tagName)) return;
+    if (e.code === 'Space') { e.preventDefault(); play(); }
+    if (e.key === 'ArrowRight') $('cFwd').click();
+    if (e.key === 'ArrowLeft') $('cBack').click();
+    if (e.key.toLowerCase() === 'f') $('cFull').click();
+  };
+}
+
+/* ---------- demo ---------- */
+function demoBoot() {
+  $('logoutBtn').style.display = 'none';
+  const empty = DEMO === 'empty';
+  lectures = empty ? [] : [
+    { id: 1, course_id: 'photoshop', title: 'المحاضرة 1: مقدمة وأدوات الفوتوشوب', description: 'واجهة البرنامج، الأدوات الأساسية، وإزاي تجهز ملف شغل صح.', unlocked: true, complete: true, done: true, views: 2, max_views: 5, duration_sec: 5400 },
+    { id: 2, course_id: 'photoshop', title: 'المحاضرة 2: الطبقات والدمج', description: 'شغل الـ Layers وأوضاع الدمج والماسكات.', unlocked: true, complete: false, done: false, views: 0, max_views: 5, duration_sec: 5100 },
+    { id: 3, course_id: 'photoshop', title: 'المحاضرة 3: تعديل الصور والريتوش', description: 'تنضيف البشرة وتصحيح الألوان وأدوات الإصلاح.', unlocked: false, complete: false, done: false, views: 0, max_views: 5, duration_sec: 5400 },
+    { id: 4, course_id: 'photoshop', title: 'المحاضرة 4: تصميم إعلان سوشيال ميديا', description: 'مشروع كامل من الصفر لإعلان جاهز للنشر.', unlocked: false, complete: false, done: false, views: 0, max_views: 5, duration_sec: 5400 }
+  ];
+  student = { full_name: 'طالب تجريبي', phone: '01000000000', student_code: '123456' };
+  admin = true;
+  courseTitles = { photoshop: 'دورة أساسيات الفوتوشوب من الصفر' };
+  if (DEMO) {
+    const r = document.createElement('div');
+    r.className = 'ribbon';
+    r.textContent = 'معاينة تصميم · بيانات تجريبية';
+    document.body.insertBefore(r, document.body.firstChild);
+  }
+  renderHome();
+}
+
+/* ---------- PWA ---------- */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/player/sw.js').catch(() => {}); });
+}
+let _ip = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _ip = e; $('instBtn').style.display = ''; });
+window.addEventListener('appinstalled', () => { $('instBtn').style.display = 'none'; });
+$('instBtn').onclick = async () => { if (_ip) { _ip.prompt(); try { await _ip.userChoice; } catch (e) {} _ip = null; } };
+$('logoutBtn').onclick = async () => { await sb.auth.signOut(); location.href = '/'; };
+</script>
+</body>
+</html>
