@@ -159,7 +159,7 @@ function fmt(sec) {
   const p = n => String(n).padStart(2, '0');
   return hh ? hh + ':' + p(mm) + ':' + p(ss) : mm + ':' + p(ss);
 }
-const mins = s => (s ? Math.round(s / 60) + ' دقيقة' : '');
+const mins = s => (s ? (s < 60 ? Math.round(s) + ' ثانية' : Math.round(s / 60) + ' دقيقة') : '');
 const isPath = u => !!u && !/^https?:\/\//i.test(u);
 
 async function signedUrl(path) {
